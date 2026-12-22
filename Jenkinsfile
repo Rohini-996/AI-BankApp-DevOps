@@ -92,8 +92,15 @@ pipeline {
         }
 
         stage('Deploy to Kind') {
-            steps {
-                sh '''
+            steps { 
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
                     kubectl set image deployment/bankapp \
                         bankapp="$DOCKERHUB_USERNAME/$IMAGE_NAME:$IMAGE_TAG" \
                         -n bankapp
@@ -102,6 +109,7 @@ pipeline {
                         -n bankapp \
                         --timeout=300s
                 '''
+                }
             }
         }
 
