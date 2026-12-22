@@ -117,7 +117,7 @@ pipeline {
             steps {
                 sh '''
                     kubectl get pods -n bankapp
-                    kubectl get svc -n bankapp jenkins
+                    kubectl get svc -n bankapp 
                 '''
             }
         }
