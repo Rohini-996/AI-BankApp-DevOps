@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'linux' }
+    agent any
 
     environment {
         IMAGE_NAME = 'ai-bankapp-devops'
