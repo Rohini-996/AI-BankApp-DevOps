@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'ai-bankapp-devops'
-        DOCKERHUB_CREDENTIALS = 'dockerhub-credentials'
+        DOCKERHUB_CREDENTIALS = 'Docker_cred'
         NAMESPACE = 'bankapp'
         DEPLOYMENT = 'bankapp'
         CONTAINER_NAME = 'bankapp'
