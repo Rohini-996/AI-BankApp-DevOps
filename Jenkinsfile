@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         IMAGE_NAME = 'ai-bankapp-devops'
-        DOCKERHUB_CREDENTIALS = 'Docker_cred'
+        DOCKERHUB_CREDENTIALS = 'dockerhub-credentials'
         NAMESPACE = 'bankapp'
         DEPLOYMENT = 'bankapp'
         CONTAINER_NAME = 'bankapp'
@@ -41,7 +41,7 @@ pipeline {
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'Docker_cred',
+                        credentialsId: 'dockerhub-credentials',
                         usernameVariable: 'DOCKERHUB_USERNAME',
                         passwordVariable: 'DOCKERHUB_TOKEN'
                     )
@@ -62,7 +62,7 @@ pipeline {
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: 'Docker_cred',
+                        credentialsId: 'dockerhub-credentials',
                         usernameVariable: 'DOCKERHUB_USERNAME',
                         passwordVariable: 'DOCKERHUB_TOKEN'
                     )
