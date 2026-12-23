@@ -4,7 +4,7 @@ metadata:
   name: bankapp
   namespace: bankapp
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: bankapp
@@ -29,7 +29,7 @@ spec:
           image: rohinidivekar123/ai-bankapp-devops:d5f2d1b
           imagePullPolicy: Always
           ports:
-            - containerPort: 8080
+            - containerPort: 8083
           envFrom:
             - configMapRef:
                 name: bankapp-config
@@ -42,12 +42,6 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
-          readinessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 8080
-            initialDelaySeconds: 30
-            failureThreshold: 15
           livenessProbe:
             httpGet:
               path: /actuator/health

@@ -40,11 +40,6 @@ spec:
           volumeMounts:
             - name: mysql-storage
               mountPath: /var/lib/mysql
-          readinessProbe:
-            exec:
-              command: ["mysqladmin", "ping", "-h", "localhost"]
-            initialDelaySeconds: 15
-            failureThreshold: 10
           livenessProbe:
             exec:
               command: ["mysqladmin", "ping", "-h", "localhost"]
