@@ -1,16 +1,16 @@
-name: AI-Bankapp CD 
+name: AI-Bankapp CD
 
 on:
   workflow_run:
     workflows:
       - AI-Bankapp CI
     types:
-      - completed 
+      - completed
     branches:
       - main
 
-permissions: 
-  contents: read 
+permissions:
+  contents: read
 
 jobs:
   deploy-to-kind:
@@ -20,11 +20,6 @@ jobs:
     runs-on: [self-hosted, linux, x64]
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-
       - name: Set Image Details
         id: image
         env:
@@ -34,19 +29,24 @@ jobs:
           echo "tag=${COMMIT_SHA:0:7}" >> "$GITHUB_OUTPUT"
           echo "repository=$DOCKERHUB_USERNAME/ai-bankapp-devops" >> "$GITHUB_OUTPUT"
 
-      - name: Check Kubernetes Access
+      - name: Check Kubernetes Access & Get Container Name
+        id: k8s
         run: |
           kubectl config current-context
           kubectl get nodes
           kubectl get deployment bankapp -n bankapp
 
+          CONTAINER_NAME=$(kubectl get deployment bankapp -n bankapp -o jsonpath='{.spec.template.spec.containers[0].name}')
+          echo "container_name=$CONTAINER_NAME" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Kind
         env:
+          CONTAINER_NAME: ${{ steps.k8s.outputs.container_name }}
           IMAGE_REPOSITORY: ${{ steps.image.outputs.repository }}
           IMAGE_TAG: ${{ steps.image.outputs.tag }}
         run: |
           kubectl set image deployment/bankapp \
-            bankapp="$IMAGE_REPOSITORY:$IMAGE_TAG" \
+            "$CONTAINER_NAME=$IMAGE_REPOSITORY:$IMAGE_TAG" \
             -n bankapp
 
           kubectl rollout status deployment/bankapp \
@@ -57,3 +57,9 @@ jobs:
         run: |
           kubectl get pods -n bankapp
           kubectl get svc -n bankapp
+
+      - name: Prune Unused Images in Kind Node
+        if: always()
+        run: |
+          NODE_NAME=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')
+          docker exec "$NODE_NAME" crictl rmi --prune || true
